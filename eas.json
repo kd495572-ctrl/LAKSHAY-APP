@@ -1,19 +1,16 @@
 {
-  "cli": {
-    "version": ">= 16.0.0",
-    "appVersionSource": "remote"
-  },
-  "build": {
-    "preview": {
-      "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      }
-    },
-    "production": {
-      "autoIncrement": true,
-      "android": {
-        "buildType": "app-bundle"
+  "expo": {
+    "name": "EKLAVYA",
+    "slug": "lakshya-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./eklavya_archer_logo.png",
+    "android": {
+      "package": "com.lakshya.focus",
+      "adaptiveIcon": {
+        "foregroundImage": "./eklavya_archer_logo.png",
+        "backgroundColor": "#000000"
       }
     }
   }
