@@ -45,7 +45,7 @@ export default function App() {
 
       <ScrollView>
         <View style={styles.header}>
-          <Text style={styles.logo}>LAKSHYA</Text>
+          <Text style={styles.logo}>EKLAVYA</Text>
           <Text style={styles.tagline}>YOUR GOAL. YOUR DISCIPLINE.</Text>
         </View>
 
@@ -99,7 +99,7 @@ export default function App() {
           <Text style={styles.footerText}>
             DISCIPLINE IS THE KEY TO SUCCESS
           </Text>
-          <Text style={styles.version}>LAKSHYA v1.0</Text>
+          <Text style={styles.version}>EKLAVYA v1.0</Text>
         </View>
       </ScrollView>
     </View>
