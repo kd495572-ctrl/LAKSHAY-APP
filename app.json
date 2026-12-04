@@ -12,6 +12,11 @@
         "foregroundImage": "./eklavya_archer_logo.png",
         "backgroundColor": "#000000"
       }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b3e54501-b21b-411f-8333-d7eeab8f9ea8"
+      }
     }
   }
 }
