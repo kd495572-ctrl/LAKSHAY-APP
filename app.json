@@ -5,11 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "icon": "./eklavya_archer_logo.jpg",
+    "icon": "./eklavya_archer_logo.png",
     "android": {
       "package": "com.lakshya.focus",
       "adaptiveIcon": {
-        "foregroundImage": "./eklavya_archer_logo.jpg",
+        "foregroundImage": "./eklavya_archer_logo.png",
         "backgroundColor": "#000000"
       }
     },
