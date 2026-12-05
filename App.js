@@ -40,6 +40,8 @@ export default function App() {
   };
 
   const openTool = (tool) => {
+setActiveTool(tool);
+};
     if (tool === 'App Control' || tool === 'Voice Assistant') {
       Alert.alert(
         tool,
