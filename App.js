@@ -63,6 +63,9 @@ export default function App() {
   };
 
   const openTool = (tool) => {
+  Alert.alert('Button Working', tool + ' clicked');
+
+  if (tool === 'App Control') {
     if (tool === 'App Control') {
       Alert.alert(
         'App Control',
