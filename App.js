@@ -1,4 +1,5 @@
 
+
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -25,7 +26,9 @@ export default function App() {
       timer = setInterval(() => {
         setSeconds(s => s - 1);
       }, 1000);
-    } else if (seconds === 0) {
+    }
+
+    if (seconds === 0 && running) {
       setRunning(false);
       Alert.alert('Focus Complete!', 'Great work! Your session is complete.');
     }
@@ -45,40 +48,46 @@ export default function App() {
       return;
     }
 
-    setTasks([...tasks, {
-      id: Date.now().toString(),
-      name: taskInput.trim(),
-      done: false
-    }]);
+    setTasks(prev => [
+      ...prev,
+      {
+        id: Date.now().toString(),
+        name: taskInput.trim(),
+        done: false
+      }
+    ]);
 
     setTaskInput('');
   };
 
   const toggleTask = (id) => {
-    setTasks(tasks.map(task =>
-      task.id === id
-        ? { ...task, done: !task.done }
-        : task
-    ));
+    setTasks(prev =>
+      prev.map(task =>
+        task.id === id
+          ? { ...task, done: !task.done }
+          : task
+      )
+    );
   };
 
   const openTool = (tool) => {
-  Alert.alert('Button Working', tool + ' clicked');
-
-  if (tool === 'App Control') {
     if (tool === 'App Control') {
       Alert.alert(
         'App Control',
-        'This feature needs Android native permissions and app-blocking integration. We will implement it in the next development stage.'
+        'App blocking requires Android native permissions. This feature will be added in a later development stage.'
       );
     } else if (tool === 'Voice Assistant') {
       Alert.alert(
         'Voice Assistant',
-        'Voice commands and microphone integration will be added in the next development stage.'
+        'Voice commands and microphone integration will be added in a later development stage.'
       );
     } else {
       setActiveTool(tool);
     }
+  };
+
+  const goHome = () => {
+    setActiveTool('Home');
   };
 
   const features = [
@@ -98,7 +107,9 @@ export default function App() {
 
         <View style={styles.header}>
           <Text style={styles.logo}>EKLAVYA</Text>
-          <Text style={styles.tagline}>YOUR GOAL. YOUR DISCIPLINE.</Text>
+          <Text style={styles.tagline}>
+            YOUR GOAL. YOUR DISCIPLINE.
+          </Text>
         </View>
 
         {activeTool === 'Home' && (
@@ -124,13 +135,16 @@ export default function App() {
               <TouchableOpacity
                 key={index}
                 style={styles.card}
+                activeOpacity={0.7}
                 onPress={() => openTool(item[1])}
               >
                 <Text style={styles.icon}>{item[0]}</Text>
+
                 <View style={{ flex: 1 }}>
                   <Text style={styles.cardTitle}>{item[1]}</Text>
                   <Text style={styles.cardSub}>{item[2]}</Text>
                 </View>
+
                 <Text style={styles.arrow}>›</Text>
               </TouchableOpacity>
             ))}
@@ -148,6 +162,7 @@ export default function App() {
               <Text style={styles.statsText}>
                 Total Tasks: {tasks.length}
               </Text>
+
               <Text style={styles.statsText}>
                 Completed: {completedTasks}
               </Text>
@@ -184,10 +199,13 @@ export default function App() {
                   <Text style={styles.taskIcon}>
                     {task.done ? '✅' : '⬜'}
                   </Text>
-                  <Text style={[
-                    styles.cardTitle,
-                    task.done && styles.completed
-                  ]}>
+
+                  <Text
+                    style={[
+                      styles.cardTitle,
+                      task.done && styles.completed
+                    ]}
+                  >
                     {task.name}
                   </Text>
                 </TouchableOpacity>
@@ -199,6 +217,7 @@ export default function App() {
         {activeTool === 'Focus Mode' && (
           <View style={styles.panel}>
             <Text style={styles.heading}>🎯 Focus Mode</Text>
+
             <Text style={styles.subheading}>
               Concentrate on one goal at a time.
             </Text>
@@ -217,21 +236,31 @@ export default function App() {
           </View>
         )}
 
-        <View style={styles.footer}>
-          {activeTool !== 'Home' && (
+        {activeTool !== 'Home' && (
+          <View style={styles.footer}>
             <TouchableOpacity
               style={styles.backButton}
-              onPress={() => setActiveTool('Home')}
+              onPress={goHome}
             >
               <Text style={styles.buttonText}>← BACK TO HOME</Text>
             </TouchableOpacity>
-          )}
 
-          <Text style={styles.footerText}>
-            DISCIPLINE IS THE KEY TO SUCCESS
-          </Text>
-          <Text style={styles.version}>EKLAVYA v1.1</Text>
-        </View>
+            <Text style={styles.footerText}>
+              DISCIPLINE IS THE KEY TO SUCCESS
+            </Text>
+
+            <Text style={styles.version}>EKLAVYA v1.2</Text>
+          </View>
+        )}
+
+        {activeTool === 'Home' && (
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>
+              DISCIPLINE IS THE KEY TO SUCCESS
+            </Text>
+            <Text style={styles.version}>EKLAVYA v1.2</Text>
+          </View>
+        )}
 
       </ScrollView>
     </View>
@@ -242,6 +271,7 @@ function Timer({ seconds, running, formatTime, setRunning, setSeconds }) {
   return (
     <View style={styles.timerBox}>
       <Text style={styles.timerTitle}>FOCUS TIMER</Text>
+
       <Text style={styles.timer}>{formatTime()}</Text>
 
       <View style={styles.buttons}>
@@ -442,3 +472,6 @@ const styles = StyleSheet.create({
     marginBottom: 25
   }
 });
+
+   
+    
