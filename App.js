@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -16,8 +14,8 @@ export default function App() {
   const [seconds, setSeconds] = useState(1500);
   const [running, setRunning] = useState(false);
   const [activeTool, setActiveTool] = useState('Home');
-  const [taskInput, setTaskInput] = useState('');
   const [tasks, setTasks] = useState([]);
+  const [newTask, setNewTask] = useState('');
 
   useEffect(() => {
     let timer;
@@ -26,11 +24,9 @@ export default function App() {
       timer = setInterval(() => {
         setSeconds(s => s - 1);
       }, 1000);
-    }
-
-    if (seconds === 0 && running) {
+    } else if (seconds === 0) {
       setRunning(false);
-      Alert.alert('Focus Complete!', 'Great work! Your session is complete.');
+      Alert.alert('EKLAVYA', 'Focus session completed!');
     }
 
     return () => clearInterval(timer);
@@ -39,261 +35,206 @@ export default function App() {
   const formatTime = () => {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
+
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  const addTask = () => {
-    if (!taskInput.trim()) {
-      Alert.alert('Empty Task', 'Please enter a subject or task.');
-      return;
-    }
-
-    setTasks(prev => [
-      ...prev,
-      {
-        id: Date.now().toString(),
-        name: taskInput.trim(),
-        done: false
-      }
-    ]);
-
-    setTaskInput('');
-  };
-
-  const toggleTask = (id) => {
-    setTasks(prev =>
-      prev.map(task =>
-        task.id === id
-          ? { ...task, done: !task.done }
-          : task
-      )
-    );
-  };
-
   const openTool = (tool) => {
-    if (tool === 'App Control') {
+    if (tool === 'App Control' || tool === 'Voice Assistant') {
       Alert.alert(
-        'App Control',
-        'App blocking requires Android native permissions. This feature will be added in a later development stage.'
-      );
-    } else if (tool === 'Voice Assistant') {
-      Alert.alert(
-        'Voice Assistant',
-        'Voice commands and microphone integration will be added in a later development stage.'
+        tool,
+        'This feature requires additional Android integration.'
       );
     } else {
       setActiveTool(tool);
     }
   };
 
-  const goHome = () => {
-    setActiveTool('Home');
+  const addTask = () => {
+    if (!newTask.trim()) {
+      Alert.alert('EKLAVYA', 'Please enter a task.');
+      return;
+    }
+
+    setTasks([
+      ...tasks,
+      {
+        id: Date.now().toString(),
+        title: newTask.trim(),
+        completed: false
+      }
+    ]);
+
+    setNewTask('');
+  };
+
+  const toggleTask = (id) => {
+    setTasks(tasks.map(task =>
+      task.id === id
+        ? { ...task, completed: !task.completed }
+        : task
+    ));
+  };
+
+  const deleteTask = (id) => {
+    setTasks(tasks.filter(task => task.id !== id));
+  };
+
+  const resetTimer = () => {
+    setRunning(false);
+    setSeconds(1500);
   };
 
   const features = [
-    ['📱', 'App Control', 'Manage distractions'],
+    ['⚙️', 'App Control', 'Manage distractions'],
     ['🎙️', 'Voice Assistant', 'Voice commands'],
     ['📚', 'Study Manager', 'Manage your studies'],
     ['🎯', 'Focus Mode', 'Stay focused']
   ];
 
-  const completedTasks = tasks.filter(t => t.done).length;
+  const HomeScreen = () => (
+    <ScrollView showsVerticalScrollIndicator={false}>
+      <Text style={styles.logo}>EKLAVYA</Text>
+      <Text style={styles.subtitle}>FOCUS • DISCIPLINE • SUCCESS</Text>
+
+      <View style={styles.timerBox}>
+        <Text style={styles.heading}>FOCUS TIMER</Text>
+        <Text style={styles.timer}>{formatTime()}</Text>
+
+        <View style={styles.row}>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => setRunning(!running)}
+          >
+            <Text style={styles.buttonText}>
+              {running ? 'PAUSE' : 'START'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.resetButton}
+            onPress={resetTimer}
+          >
+            <Text style={styles.buttonText}>RESET</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <Text style={styles.sectionTitle}>YOUR TOOLS</Text>
+
+      {features.map((item, index) => (
+        <TouchableOpacity
+          key={index}
+          style={styles.card}
+          onPress={() => openTool(item[1])}
+        >
+          <Text style={styles.icon}>{item[0]}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>{item[1]}</Text>
+            <Text style={styles.cardSubtitle}>{item[2]}</Text>
+          </View>
+          <Text style={styles.arrow}>›</Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
+
+  const StudyScreen = () => (
+    <ScrollView>
+      <Text style={styles.logo}>STUDY MANAGER</Text>
+      <Text style={styles.subtitle}>PLAN YOUR SUCCESS</Text>
+
+      <View style={styles.inputBox}>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your study task"
+          placeholderTextColor="#888"
+          value={newTask}
+          onChangeText={setNewTask}
+        />
+
+        <TouchableOpacity style={styles.button} onPress={addTask}>
+          <Text style={styles.buttonText}>ADD TASK</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Text style={styles.sectionTitle}>
+        MY TASKS ({tasks.length})
+      </Text>
+
+      {tasks.map(task => (
+        <View key={task.id} style={styles.taskCard}>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            onPress={() => toggleTask(task.id)}
+          >
+            <Text style={[
+              styles.taskText,
+              task.completed && styles.completedTask
+            ]}>
+              {task.completed ? '✅ ' : '⬜ '}
+              {task.title}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => deleteTask(task.id)}>
+            <Text style={styles.deleteText}>DELETE</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+
+      {tasks.length === 0 && (
+        <Text style={styles.emptyText}>
+          No tasks yet. Add your first task!
+        </Text>
+      )}
+    </ScrollView>
+  );
+
+  const FocusScreen = () => (
+    <View style={styles.focusContainer}>
+      <Text style={styles.logo}>FOCUS MODE</Text>
+      <Text style={styles.subtitle}>STAY CONSISTENT</Text>
+
+      <Text style={styles.timer}>{formatTime()}</Text>
+
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => setRunning(!running)}
+      >
+        <Text style={styles.buttonText}>
+          {running ? 'PAUSE' : 'START FOCUS'}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.resetButton}
+        onPress={resetTimer}
+      >
+        <Text style={styles.buttonText}>RESET TIMER</Text>
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#080D18" />
 
-      <ScrollView keyboardShouldPersistTaps="handled">
+      {activeTool === 'Home' && <HomeScreen />}
+      {activeTool === 'Study Manager' && <StudyScreen />}
+      {activeTool === 'Focus Mode' && <FocusScreen />}
 
-        <View style={styles.header}>
-          <Text style={styles.logo}>EKLAVYA</Text>
-          <Text style={styles.tagline}>
-            YOUR GOAL. YOUR DISCIPLINE.
-          </Text>
-        </View>
-
-        {activeTool === 'Home' && (
-          <>
-            <View style={styles.welcome}>
-              <Text style={styles.heading}>Welcome Back!</Text>
-              <Text style={styles.subheading}>
-                Every second takes you closer to your goal.
-              </Text>
-            </View>
-
-            <Timer
-              seconds={seconds}
-              running={running}
-              formatTime={formatTime}
-              setRunning={setRunning}
-              setSeconds={setSeconds}
-            />
-
-            <Text style={styles.sectionTitle}>YOUR TOOLS</Text>
-
-            {features.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                style={styles.card}
-                activeOpacity={0.7}
-                onPress={() => openTool(item[1])}
-              >
-                <Text style={styles.icon}>{item[0]}</Text>
-
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.cardTitle}>{item[1]}</Text>
-                  <Text style={styles.cardSub}>{item[2]}</Text>
-                </View>
-
-                <Text style={styles.arrow}>›</Text>
-              </TouchableOpacity>
-            ))}
-          </>
-        )}
-
-        {activeTool === 'Study Manager' && (
-          <View style={styles.panel}>
-            <Text style={styles.heading}>📚 Study Manager</Text>
-            <Text style={styles.subheading}>
-              Plan your daily studies.
-            </Text>
-
-            <View style={styles.stats}>
-              <Text style={styles.statsText}>
-                Total Tasks: {tasks.length}
-              </Text>
-
-              <Text style={styles.statsText}>
-                Completed: {completedTasks}
-              </Text>
-            </View>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Enter subject or task..."
-              placeholderTextColor="#94A3B8"
-              value={taskInput}
-              onChangeText={setTaskInput}
-            />
-
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={addTask}
-            >
-              <Text style={styles.buttonText}>+ ADD TASK</Text>
-            </TouchableOpacity>
-
-            <Text style={styles.sectionTitle}>YOUR TASKS</Text>
-
-            {tasks.length === 0 ? (
-              <Text style={styles.cardSub}>
-                No tasks yet. Add your first study task!
-              </Text>
-            ) : (
-              tasks.map(task => (
-                <TouchableOpacity
-                  key={task.id}
-                  style={styles.task}
-                  onPress={() => toggleTask(task.id)}
-                >
-                  <Text style={styles.taskIcon}>
-                    {task.done ? '✅' : '⬜'}
-                  </Text>
-
-                  <Text
-                    style={[
-                      styles.cardTitle,
-                      task.done && styles.completed
-                    ]}
-                  >
-                    {task.name}
-                  </Text>
-                </TouchableOpacity>
-              ))
-            )}
-          </View>
-        )}
-
-        {activeTool === 'Focus Mode' && (
-          <View style={styles.panel}>
-            <Text style={styles.heading}>🎯 Focus Mode</Text>
-
-            <Text style={styles.subheading}>
-              Concentrate on one goal at a time.
-            </Text>
-
-            <Timer
-              seconds={seconds}
-              running={running}
-              formatTime={formatTime}
-              setRunning={setRunning}
-              setSeconds={setSeconds}
-            />
-
-            <Text style={styles.cardSub}>
-              Keep your attention on your studies.
-            </Text>
-          </View>
-        )}
-
-        {activeTool !== 'Home' && (
-          <View style={styles.footer}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={goHome}
-            >
-              <Text style={styles.buttonText}>← BACK TO HOME</Text>
-            </TouchableOpacity>
-
-            <Text style={styles.footerText}>
-              DISCIPLINE IS THE KEY TO SUCCESS
-            </Text>
-
-            <Text style={styles.version}>EKLAVYA v1.2</Text>
-          </View>
-        )}
-
-        {activeTool === 'Home' && (
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>
-              DISCIPLINE IS THE KEY TO SUCCESS
-            </Text>
-            <Text style={styles.version}>EKLAVYA v1.2</Text>
-          </View>
-        )}
-
-      </ScrollView>
-    </View>
-  );
-}
-
-function Timer({ seconds, running, formatTime, setRunning, setSeconds }) {
-  return (
-    <View style={styles.timerBox}>
-      <Text style={styles.timerTitle}>FOCUS TIMER</Text>
-
-      <Text style={styles.timer}>{formatTime()}</Text>
-
-      <View style={styles.buttons}>
+      {activeTool !== 'Home' && (
         <TouchableOpacity
-          style={styles.startButton}
-          onPress={() => setRunning(!running)}
-        >
-          <Text style={styles.buttonText}>
-            {running ? 'PAUSE' : 'START'}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.resetButton}
+          style={styles.backButton}
           onPress={() => {
             setRunning(false);
-            setSeconds(1500);
+            setActiveTool('Home');
           }}
         >
-          <Text style={styles.buttonText}>RESET</Text>
+          <Text style={styles.buttonText}>← BACK TO HOME</Text>
         </TouchableOpacity>
-      </View>
+      )}
     </View>
   );
 }
@@ -302,49 +243,33 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#080D18',
-    paddingHorizontal: 20
-  },
-  header: {
-    marginTop: 35,
-    alignItems: 'center'
+    padding: 20
   },
   logo: {
-    fontSize: 32,
+    color: '#F5B942',
+    fontSize: 30,
     fontWeight: 'bold',
-    color: '#38BDF8',
-    letterSpacing: 5
+    textAlign: 'center',
+    marginTop: 25
   },
-  tagline: {
-    color: '#94A3B8',
-    fontSize: 10,
+  subtitle: {
+    color: '#8D9AAF',
+    textAlign: 'center',
+    fontSize: 11,
     letterSpacing: 2,
-    marginTop: 6
-  },
-  welcome: {
-    marginTop: 35
-  },
-  heading: {
-    fontSize: 25,
-    color: 'white',
-    fontWeight: 'bold'
-  },
-  subheading: {
-    color: '#94A3B8',
-    marginTop: 8
+    marginBottom: 25
   },
   timerBox: {
-    backgroundColor: '#151F32',
-    borderRadius: 20,
+    backgroundColor: '#151E30',
     padding: 25,
-    marginTop: 30,
+    borderRadius: 20,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#263B5A'
+    marginBottom: 30
   },
-  timerTitle: {
-    color: '#38BDF8',
-    letterSpacing: 3,
-    fontWeight: 'bold'
+  heading: {
+    color: '#F5B942',
+    fontWeight: 'bold',
+    fontSize: 16
   },
   timer: {
     color: 'white',
@@ -352,42 +277,42 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginVertical: 20
   },
-  buttons: {
+  row: {
     flexDirection: 'row',
     gap: 12
   },
-  startButton: {
-    backgroundColor: '#0284C7',
-    paddingVertical: 13,
-    paddingHorizontal: 30,
-    borderRadius: 10
+  button: {
+    backgroundColor: '#F5B942',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginVertical: 8
   },
   resetButton: {
-    backgroundColor: '#334155',
-    paddingVertical: 13,
-    paddingHorizontal: 30,
-    borderRadius: 10
+    backgroundColor: '#29364D',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginVertical: 8
   },
   buttonText: {
-    color: 'white',
+    color: '#080D18',
     fontWeight: 'bold'
   },
   sectionTitle: {
-    color: 'white',
-    fontSize: 19,
+    color: '#F5B942',
+    fontSize: 17,
     fontWeight: 'bold',
-    marginTop: 35,
-    marginBottom: 15
+    marginBottom: 15,
+    marginTop: 10
   },
   card: {
-    backgroundColor: '#151F32',
+    backgroundColor: '#151E30',
     padding: 18,
     borderRadius: 14,
     marginBottom: 12,
     flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#263B5A'
+    alignItems: 'center'
   },
   icon: {
     fontSize: 27,
@@ -398,80 +323,65 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold'
   },
-  cardSub: {
-    color: '#94A3B8',
-    marginTop: 8,
-    fontSize: 12
+  cardSubtitle: {
+    color: '#8D9AAF',
+    fontSize: 12,
+    marginTop: 4
   },
   arrow: {
-    color: '#38BDF8',
-    fontSize: 27
+    color: '#F5B942',
+    fontSize: 28
   },
-  footer: {
-    alignItems: 'center',
-    marginVertical: 35
-  },
-  footerText: {
-    color: '#38BDF8',
-    fontSize: 10,
-    letterSpacing: 1
-  },
-  version: {
-    color: '#64748B',
-    marginTop: 10
-  },
-  panel: {
-    marginTop: 35
+  inputBox: {
+    backgroundColor: '#151E30',
+    padding: 15,
+    borderRadius: 15,
+    marginBottom: 20
   },
   input: {
-    backgroundColor: '#151F32',
-    borderColor: '#263B5A',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 15,
     color: 'white',
-    marginTop: 25,
-    fontSize: 15
-  },
-  primaryButton: {
-    backgroundColor: '#0284C7',
-    padding: 15,
+    backgroundColor: '#29364D',
+    padding: 13,
     borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 12
+    marginBottom: 10
   },
-  stats: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 25
-  },
-  statsText: {
-    color: '#38BDF8',
-    fontWeight: 'bold'
-  },
-  task: {
-    backgroundColor: '#151F32',
-    padding: 17,
+  taskCard: {
+    backgroundColor: '#151E30',
+    padding: 16,
     borderRadius: 12,
     marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center'
   },
-  taskIcon: {
-    marginRight: 12,
-    fontSize: 18
+  taskText: {
+    color: 'white',
+    fontSize: 15
   },
-  completed: {
-    textDecorationLine: 'line-through',
-    color: '#64748B'
+  completedTask: {
+    color: '#7EAA85',
+    textDecorationLine: 'line-through'
+  },
+  deleteText: {
+    color: '#FF7777',
+    fontSize: 11,
+    fontWeight: 'bold'
+  },
+  emptyText: {
+    color: '#8D9AAF',
+    textAlign: 'center',
+    marginTop: 25
+  },
+  focusContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   backButton: {
-    backgroundColor: '#334155',
-    padding: 14,
-    borderRadius: 10,
-    marginBottom: 25
+    backgroundColor: '#29364D',
+    padding: 15,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 10
   }
 });
-
-   
-    
